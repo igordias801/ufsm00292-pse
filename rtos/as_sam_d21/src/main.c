@@ -5,6 +5,27 @@
  *
  */
 
+/**
+ * \mainpage User Application template doxygen documentation
+ *
+ * \par Empty user application template
+ *
+ * Este arquivo contem exemplos diversos de tarefas e 
+ * funcionalidades de um sistema operacional multitarefas.
+ *
+ *
+ * \par Conteudo
+ *
+ * -# Inclui funcoes do sistema multitarefas (atraves de multitarefas.h)
+ * -# Inicizalizao do processador e do sistema multitarefas
+ * -# Criacao de tarefas de demonstracao
+ *
+ */
+
+/*
+ * Inclusao de arquivos de cabecalhos
+ */
+
 #include <asf.h>
 #include "stdint.h"
 #include "rtos.h"
