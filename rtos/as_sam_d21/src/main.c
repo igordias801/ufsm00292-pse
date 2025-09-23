@@ -5,26 +5,6 @@
  *
  */
 
-/**
- * \mainpage User Application template doxygen documentation
- *
- * \par Empty user application template
- *
- * Este arquivo contem exemplos diversos de tarefas e 
- * funcionalidades de um sistema operacional multitarefas.
- *
- *
- * \par Conteudo
- *
- * -# Inclui funcoes do sistema multitarefas (atraves de multitarefas.h)
- * -# Inicizalizao do processador e do sistema multitarefas
- * -# Criacao de tarefas de demonstracao
- *
- */
-
-/*
- * Inclusao de arquivos de cabecalhos
- */
 #include <asf.h>
 #include "stdint.h"
 #include "rtos.h"
@@ -47,7 +27,8 @@ void tarefa_5(void);
 void tarefa_6(void);
 void tarefa_7(void);
 void tarefa_8(void);
-void tarefa_extra(void);   /* <<< Prototipo da tarefa extra */
+void tarefa_extra(void);    
+void tarefa_extra2(void);   /* Tarefa que pisca LED a cada 100ms */
 
 /*
  * Configuracao dos tamanhos das pilhas
@@ -60,7 +41,8 @@ void tarefa_extra(void);   /* <<< Prototipo da tarefa extra */
 #define TAM_PILHA_6			(TAM_MINIMO_PILHA + 24)
 #define TAM_PILHA_7			(TAM_MINIMO_PILHA + 24)
 #define TAM_PILHA_8			(TAM_MINIMO_PILHA + 24)
-#define TAM_PILHA_EXTRA		(TAM_MINIMO_PILHA + 24)   /* <<< Tarefa extra */
+#define TAM_PILHA_EXTRA		(TAM_MINIMO_PILHA + 24)
+#define TAM_PILHA_EXTRA2	(TAM_MINIMO_PILHA + 24)  
 #define TAM_PILHA_OCIOSA	(TAM_MINIMO_PILHA + 24)
 
 /*
@@ -74,7 +56,8 @@ uint32_t PILHA_TAREFA_5[TAM_PILHA_5];
 uint32_t PILHA_TAREFA_6[TAM_PILHA_6];
 uint32_t PILHA_TAREFA_7[TAM_PILHA_7];
 uint32_t PILHA_TAREFA_8[TAM_PILHA_8];
-uint32_t PILHA_TAREFA_EXTRA[TAM_PILHA_EXTRA];   /* <<< Pilha da tarefa extra */
+uint32_t PILHA_TAREFA_EXTRA[TAM_PILHA_EXTRA];
+uint32_t PILHA_TAREFA_EXTRA2[TAM_PILHA_EXTRA2];
 uint32_t PILHA_TAREFA_OCIOSA[TAM_PILHA_OCIOSA];
 
 /*
@@ -89,7 +72,8 @@ int main(void)
 	/* Criacao das tarefas */
 	CriaTarefa(tarefa_1, "Tarefa 1", PILHA_TAREFA_1, TAM_PILHA_1, 2);
 	CriaTarefa(tarefa_2, "Tarefa 2", PILHA_TAREFA_2, TAM_PILHA_2, 1);
-	CriaTarefa(tarefa_extra, "Tarefa Extra", PILHA_TAREFA_EXTRA, TAM_PILHA_EXTRA, 3);
+	CriaTarefa(tarefa_extra, "Tarefa Extra", PILHA_TAREFA_EXTRA, TAM_PILHA_EXTRA, 2);
+	CriaTarefa(tarefa_extra2, "Tarefa Extra2", PILHA_TAREFA_EXTRA2, TAM_PILHA_EXTRA2, 3);
 
 	/* Cria tarefa ociosa do sistema */
 	CriaTarefa(tarefa_ociosa,"Tarefa ociosa", PILHA_TAREFA_OCIOSA, TAM_PILHA_OCIOSA, 0);
@@ -105,18 +89,13 @@ int main(void)
 	while (1) {}
 }
 
-/* --------------------------------------------------- */
-/*  TAREFAS EXISTENTES (1 ATÉ 8) — SEM ALTERAÇÕES      */
-/* --------------------------------------------------- */
-
-/* Tarefas de exemplo que usam funcoes para suspender/continuar as tarefas */
 void tarefa_1(void)
 {
 	volatile uint16_t a = 0;
 	for(;;)
 	{
 		a++;
-		port_pin_set_output_level(LED_0_PIN, LED_0_ACTIVE); /* Liga LED. */
+		port_pin_set_output_level(LED_0_PIN, LED_0_ACTIVE); 
 		TarefaContinua(2);
 	}
 }
@@ -128,11 +107,10 @@ void tarefa_2(void)
 	{
 		b++;
 		TarefaSuspende(2);	
-		port_pin_set_output_level(LED_0_PIN, !LED_0_ACTIVE); 	/* Desliga LED. */
+		port_pin_set_output_level(LED_0_PIN, !LED_0_ACTIVE); 	
 	}
 }
 
-/* Tarefas de exemplo que usam funcoes de atraso */
 void tarefa_3(void)
 {
 	volatile uint16_t a = 0;
@@ -140,8 +118,7 @@ void tarefa_3(void)
 	{
 		a++;	
 		port_pin_set_output_level(LED_0_PIN, LED_0_ACTIVE);
-		TarefaEspera(1000); 	/* espera 1000 ms */
-		
+		TarefaEspera(1000); 	
 		port_pin_set_output_level(LED_0_PIN, !LED_0_ACTIVE);
 		TarefaEspera(1000); 	
 	}
@@ -157,7 +134,6 @@ void tarefa_4(void)
 	}
 }
 
-/* Tarefas de exemplo que usam funcoes de semaforo */
 semaforo_t SemaforoTeste = {0,0}; 
 
 void tarefa_5(void)
@@ -181,7 +157,6 @@ void tarefa_6(void)
 	}
 }
 
-/* solucao com buffer compartihado */
 #define TAM_BUFFER 10
 uint8_t buffer[TAM_BUFFER]; 
 
@@ -231,30 +206,35 @@ void tarefa_8(void)
 	}
 }
 
-/* --------------------------------------------------- */
-/*  >>> NOVA TAREFA EXTRA (executa a cada 100 ms)      */
-/* --------------------------------------------------- */
 void tarefa_extra(void)
+{
+	static uint32_t contador = 0;
+	for(;;)
+	{
+		contador++;
+		port_pin_set_output_level(LED_0_PIN, (contador % 2));  
+		TarefaEspera(500);  /* Executa a cada 500 ms */
+	}
+}
+
+void tarefa_extra2(void)
 {
 	for(;;)
 	{
 		port_pin_toggle_output_level(LED_0_PIN); /* Pisca LED */
-		TarefaEspera(100);  /* Espera 100 ms */
+		TarefaEspera(100);  
 	}
 }
 
-/* --------------------------------------------------
- * - No MODO COOPERATIVO, a troca de tarefas só ocorre
- *   quando uma tarefa chama TarefaEspera(), TarefaSuspende()
- *   ou libera recursos voluntariamente.
+
+
+/* --------------------------------------------------- *
+ * - MODO COOPERATIVO: tarefas só liberam CPU quando
+ *   chamam funções de espera/suspensão.
  *
- * - No MODO PREEMPTIVO, o escalonador força a troca
- *   de tarefas a cada tick (ConfiguraMarcaTempo()),
- *   mesmo que a tarefa não tenha chamado funções de yield.
+ * - MODO PREEMPTIVO: escalonador força troca pelo tick.
  *
- * - Ao observar a tarefa_extra (piscar LED a cada 100 ms):
- *   -> Em cooperativo, ela só roda se as outras tarefas
- *      liberarem a CPU voluntariamente.
- *   -> Em preemptivo, ela roda com precisão periódica,
- *      mesmo que outras tarefas estejam ocupadas.
+ * - tarefa_extra -> LED pisca a cada 100 ms.
+ * - tarefa_extra2 -> incrementa contador e alterna LED
+ *   a cada 500 ms.
  * --------------------------------------------------- */
